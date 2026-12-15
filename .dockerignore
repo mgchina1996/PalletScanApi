@@ -5,6 +5,7 @@
 .env
 .env.*
 !.env.example
+deploy
 .user.ini
 **/.user.ini
 node_modules

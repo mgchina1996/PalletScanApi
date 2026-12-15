@@ -5,7 +5,7 @@ services:
       target: app
     restart: unless-stopped
     env_file:
-      - .env.docker
+      - .env
     extra_hosts:
       - "host.docker.internal:host-gateway"
     networks:
@@ -14,7 +14,7 @@ services:
           - pallet-scan-php
     volumes:
       - app-storage:/var/www/html/storage
-      - /etc/pallet-scan/google-vision.json:/etc/pallet-scan/google-vision.json:ro
+      - ${GOOGLE_VISION_HOST_PATH:-/etc/pallet-scan/google-vision.json}:/etc/pallet-scan/google-vision.json:ro
     healthcheck:
       test: ["CMD-SHELL", "kill -0 1 && php-fpm -t"]
       interval: 10s
@@ -30,13 +30,10 @@ services:
     depends_on:
       app:
         condition: service_healthy
-    expose:
-      - "80"
+    ports:
+      - "127.0.0.1:${APP_PORT:-8001}:80"
     networks:
-      backend:
-      proxy:
-        aliases:
-          - pallet-scan-api
+      - backend
     volumes:
       - app-storage:/var/www/html/storage:ro
 
@@ -45,6 +42,3 @@ volumes:
 
 networks:
   backend:
-  proxy:
-    external: true
-    name: "${NPM_NETWORK:-nginx-proxy-manager_default}"

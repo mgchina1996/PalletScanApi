@@ -14,45 +14,33 @@ PHP image includes Microsoft's ODBC driver and the `pdo_sqlsrv` extension. The
 Laravel `storage` directory is persisted in a named Docker volume.
 
 ```bash
-cp .env.docker.example .env.docker
-docker compose --env-file .env.docker run --rm --entrypoint php app artisan key:generate --show
+cp .env.docker.example .env
+docker compose run --rm --entrypoint php app artisan key:generate --show
 ```
 
-Put the generated key in `APP_KEY` inside `.env.docker`, configure the Portal
-and Google Vision credentials, then start the services:
+Put the generated key in `APP_KEY` inside `.env`, configure `APP_PORT` (defaults
+to `8001`), the Portal SQL Server and Google Vision credentials (default host
+path `/etc/pallet-scan/google-vision.json`), then deploy with:
 
 ```bash
-docker compose --env-file .env.docker up -d --build
-docker compose --env-file .env.docker ps
+bash deploy/deploy.sh
 ```
 
-After confirming the database connections, run migrations explicitly:
+The `nginx` container binds to `127.0.0.1:${APP_PORT:-8001}` on the host. Configure
+the host Nginx reverse proxy to forward to `http://127.0.0.1:8001` (with
+`client_max_body_size 20m;` and HTTPS).
+
+View logs or run Artisan with:
 
 ```bash
-docker compose --env-file .env.docker exec app php artisan migrate --force
-```
-
-The application does not publish a host port. Set `NPM_NETWORK` in
-`.env.docker` to the external Docker network used by Nginx Proxy Manager. In
-Nginx Proxy Manager, create a Proxy Host with these forwarding settings:
-
-- Scheme: `http`
-- Forward Hostname: `pallet-scan-api`
-- Forward Port: `80`
-
-Set `APP_URL` to the public HTTPS domain configured in Nginx Proxy Manager.
-Enable SSL there and use its **Force SSL** option. View logs or run Artisan
-with:
-
-```bash
-docker compose --env-file .env.docker logs -f app nginx
-docker compose --env-file .env.docker exec app php artisan about
+docker compose logs -f app nginx
+docker compose exec app php artisan about
 ```
 
 Set `RUN_MIGRATIONS=true` only when migrations should run automatically on every
-container start. When Portal SQL Server runs on the Docker host, the default
-`host.docker.internal` address works on Docker Desktop and is mapped to the host
-gateway on Linux.
+container start (by default `deploy/deploy.sh` runs `php artisan migrate --force`
+explicitly during deployment). When Redis or Portal SQL Server runs on the Docker
+host, `host.docker.internal` is mapped to the host gateway.
 
 ## About Laravel
 
