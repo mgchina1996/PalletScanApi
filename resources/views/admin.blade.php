@@ -24,6 +24,7 @@
             <a data-section="small-parce" href="{{ route('admin.section', ['section' => 'small-parce']) }}"><span>▣</span> Small Parce</a>
             <a data-section="ltl" href="{{ route('admin.section', ['section' => 'ltl']) }}"><span>▱</span> LTL</a>
             <a data-section="exceptions" href="{{ route('admin.section', ['section' => 'exceptions']) }}"><span>⚠</span> 数据异常 <b id="exception-count">—</b></a>
+            <a href="#snapshot-export" aria-haspopup="dialog"><span>↓</span> 快照导出</a>
         </nav>
         <div class="sidebar-note">ENTRIES WORKSPACE<br><small>库存处理管理中心</small></div>
     </aside>
@@ -32,6 +33,16 @@
         <main id="content" aria-live="polite"><div class="empty">正在加载…</div></main>
     </div>
     <div id="notice" role="alert" hidden></div>
+    <dialog id="snapshot-export" aria-labelledby="snapshot-title">
+        <form action="{{ route('admin.snapshots.export') }}" method="get">
+            <div class="dialog-head"><h2 id="snapshot-title">库存快照导出</h2><button class="close" type="button" aria-label="关闭">×</button></div>
+            <p class="muted">导出快照日的商品，排除从回溯起始日到快照日前一天已出现过的 TPIN。</p>
+            @if ($errors->any())<p class="error-box" role="alert">{{ $errors->first() }}</p>@endif
+            <label>回溯起始日<input type="date" name="since" value="{{ old('since') }}" required></label>
+            <label>快照日<input type="date" name="snapshot" value="{{ old('snapshot') }}" required></label>
+            <div class="dialog-actions"><button class="primary" type="submit">导出 CSV</button></div>
+        </form>
+    </dialog>
     <dialog id="detail-dialog" class="drawer" aria-label="Entry 详情"></dialog>
     <dialog id="batch-dialog" aria-label="库存生成"></dialog>
 </div>

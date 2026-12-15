@@ -241,3 +241,16 @@ window.addEventListener('popstate', () => navigate(currentSection(), false));
     try { await refreshSummary(); await navigate(currentSection(), false); }
     catch (error) { content.innerHTML = `<div class="empty"><p>${escape(error.message)}</p><button id="reload">重新加载</button></div>`; document.querySelector('#reload').onclick = () => location.reload(); }
 })();
+
+const snapshotExport = document.querySelector('#snapshot-export');
+document.querySelector('a[href="#snapshot-export"]').addEventListener('click', event => {
+    event.preventDefault();
+    snapshotExport.showModal();
+});
+snapshotExport.querySelector('.close').addEventListener('click', () => snapshotExport.close());
+snapshotExport.querySelector('form').addEventListener('input', event => {
+    const { since, snapshot } = event.currentTarget.elements;
+    since.setCustomValidity(since.value && snapshot.value && since.value >= snapshot.value
+        ? '回溯起始日必须早于快照日。' : '');
+});
+if (snapshotExport.querySelector('.error-box')) snapshotExport.showModal();

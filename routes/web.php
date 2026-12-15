@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\ReportController;
+use App\Http\Controllers\StockSnapshotExportController;
 use App\Http\Middleware\AuthenticateAdmin;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Session\Middleware\StartSession;
@@ -26,6 +27,7 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
     Route::post('login', [AdminController::class, 'authenticate'])->middleware('throttle:5,1')->name('authenticate');
     Route::middleware(AuthenticateAdmin::class)->group(function (): void {
         Route::post('logout', [AdminController::class, 'logout'])->name('logout');
+        Route::get('stock-snapshots/export', StockSnapshotExportController::class)->name('snapshots.export');
         Route::get('data/summary', [AdminController::class, 'summary'])->name('summary');
         Route::get('data/entries', [AdminController::class, 'entries'])->name('entries');
         Route::get('data/entries/{entry}', [AdminController::class, 'show'])->whereNumber('entry')->name('show');
