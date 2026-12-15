@@ -658,6 +658,11 @@ progress {
     gap:9px;
     margin-top:22px
 }
+.login-card .remember {
+    display:flex;
+    align-items:center;
+    cursor:pointer
+}
 .login-card>.primary {
     margin-top:28px;
     width:100%

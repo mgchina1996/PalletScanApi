@@ -8,6 +8,7 @@ use App\Http\Resources\AdminEntryResource;
 use App\Http\Resources\EntryListResource;
 use App\Models\Entry;
 use App\Services\AdminEntryService;
+use App\Services\AdminSession;
 use App\Services\StockGenerationService;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
@@ -22,27 +23,30 @@ use Symfony\Component\HttpFoundation\Response;
 
 class AdminController extends Controller
 {
-    public function login(): View
+    public function login(Request $request, AdminSession $session): View|RedirectResponse
     {
+        if ($request->session()->get('admin_authenticated') || $session->restore($request)) {
+            return redirect()->route('admin.index');
+        }
+
         return view('admin-login');
     }
 
-    public function authenticate(Request $request): RedirectResponse
+    public function authenticate(Request $request, AdminSession $session): RedirectResponse
     {
         $data = $request->validate(['username' => ['required', 'string', 'max:255'], 'password' => ['required', 'string', 'max:1024']]);
         $hash = (string) config('services.admin.password_hash');
         if ($hash === '' || ! hash_equals((string) config('services.admin.username'), $data['username']) || ! password_verify($data['password'], $hash)) {
-            return back()->withErrors(['username' => '账号或密码错误，或后台账号尚未配置。'])->withInput($request->only('username'));
+            return back()->withErrors(['username' => '账号或密码错误，或后台账号尚未配置。'])->withInput($request->only('username', 'remember'));
         }
-        $request->session()->regenerate();
-        $request->session()->put('admin_authenticated', true);
-        $request->session()->put('admin_username', $data['username']);
+        $session->login($request);
 
         return redirect()->route('admin.index');
     }
 
-    public function logout(Request $request): RedirectResponse
+    public function logout(Request $request, AdminSession $session): RedirectResponse
     {
+        $session->forget($request);
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 

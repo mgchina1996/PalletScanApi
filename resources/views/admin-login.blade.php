@@ -15,6 +15,7 @@
         @if ($errors->any())<p class="error-box" role="alert">{{ $errors->first() }}</p>@endif
         <label>账号<input name="username" value="{{ old('username') }}" autocomplete="username" required autofocus></label>
         <label>密码<input type="password" name="password" autocomplete="current-password" required></label>
+        <label class="remember"><input type="checkbox" name="remember" value="1" @checked(old('remember'))>记住我（30 天）</label>
         <button class="primary" type="submit">登录</button>
     </form>
 </body>
